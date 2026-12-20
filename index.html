@@ -2,8 +2,8 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DCAC Network — реестр моделей античита</title>
-<meta name="description" content="Проверка подписанного каталога DCAC Network и подключение серверов Paper к сети обмена моделями.">
+<title>DCAC Network — статистика античита</title>
+<meta name="description" content="Как DCAC выявляет подозрительное поведение в Minecraft. Статистика проверок и состояние сети.">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#77f3bf;--line:#2a393a;--muted:#aec1be}
@@ -13,9 +13,7 @@ header,footer,.row{display:flex;align-items:center;justify-content:space-between
 header,footer{padding:24px 0;font-size:14px}
 header{border-bottom:1px solid var(--line)}
 header strong{display:flex;align-items:center;gap:10px;font-size:18px}
-a{color:var(--mint);text-underline-offset:5px}
-a:hover{color:white}
-button,code,.label,small{font:14px/1.5 ui-monospace,Consolas,monospace}
+button,.label,small{font:14px/1.5 ui-monospace,Consolas,monospace}
 button{background:#182729;color:var(--mint);border:1px solid #37504e;padding:10px 16px;cursor:pointer;border-radius:6px}
 button:hover{border-color:var(--mint)}
 button:disabled{opacity:.6}
@@ -28,25 +26,27 @@ p,small,footer{color:var(--muted)}
 .art{width:100%;max-height:300px}
 section{padding:28px 0;border-top:1px solid var(--line)}
 h2{margin:0;letter-spacing:-.03em;font-size:26px}
-#status{color:var(--mint);margin:18px 0 4px}
+#status{color:var(--mint);display:flex;align-items:center;gap:10px}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px #ffffff0a}
 #status.error{color:#ffbf87}
-#members{margin:16px 0;color:var(--muted);overflow-wrap:anywhere}
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:32px}
-code{display:block;padding:14px;background:#142022;border-left:3px solid var(--mint);overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:32px 0;gap:24px}
+dl div{display:flex;flex-direction:column-reverse;justify-content:end;gap:12px;border-left:2px solid #37504e;padding-left:22px}
+dt{color:var(--muted)}
+dd{margin:0;color:var(--mint);font-size:clamp(36px,5vw,64px);line-height:1;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+section p{max-width:760px;margin:12px 0}
 footer{border-top:1px solid var(--line)}
-@media(max-width:720px){.hero,.steps{grid-template-columns:1fr}.hero{padding:32px 0}.art{max-height:165px}.steps{gap:4px}.hero p{font-size:16px}}
+@media(max-width:720px){.hero,dl{grid-template-columns:1fr}.hero{padding:32px 0}.art{max-height:145px}.hero p{font-size:16px}dl div{padding-left:16px;gap:6px}header{gap:20px}}
 </style>
 <header>
  <strong><svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true"><path fill="#77f3bf" d="M1 1h24v17h-4v4h-4v4H9v-4H5v-4H1z"/><path fill="#0b1214" d="M5 10h5v4H5zm11 0h5v4h-5z"/></svg>DCAC</strong>
- <a href="https://github.com/DormantCat/dcac">GitHub ↗</a>
+ <div role="status" id="status">Проверяем реестр…</div>
 </header>
 <main>
  <div class="hero">
   <div>
-   <div class="label">Paper 26.1 · Java 25</div>
+   <div class="label">Античит для Minecraft</div>
    <h1>DCAC <span>Network</span></h1>
-   <p>Сеть обмена моделями античита. Серверы учатся на поведении игроков и делятся весами моделей. Ники, IP-адреса и повторы остаются на сервере.</p>
-   <a href="#connect">Как подключиться ↓</a>
+   <p>DCAC анализирует движения, удары и клики игроков. Если поведение выглядит подозрительно, модератор может посмотреть повтор и проверить, что произошло.</p>
   </div>
   <svg class="art" viewBox="0 0 400 290" aria-hidden="true">
    <defs>
@@ -62,65 +62,56 @@ footer{border-top:1px solid var(--line)}
   </svg>
  </div>
  <section>
-  <div class="row"><h2>Реестр издателей</h2><button id="refresh" type="button">Проверить ещё раз</button></div>
-  <div role="status" id="status">Проверяем подпись реестра…</div>
-  <small id="version"></small>
-  <div id="members"></div>
-  <a href="./directory.txt">Открыть подписанный файл</a>
+  <div class="row"><h2>Статистика тестового сервера</h2><small id="updated" role="status">Загружаем данные…</small></div>
+  <dl>
+   <div><dt>Аккаунтов с отметкой «Читер»</dt><dd id="marked">—</dd></div>
+   <div><dt>Сводок поведения в базе</dt><dd id="windows">—</dd></div>
+   <div><dt>Срабатываний античита</dt><dd id="alerts">—</dd></div>
+  </dl>
+  <p>Один игрок может вызвать несколько срабатываний. В число читеров попадают только аккаунты, которые модераторы отметили вручную.</p>
  </section>
- <section id="connect">
-  <h2>Подключение</h2>
-  <div class="steps">
-   <div><h3>Получать модели</h3>
-    <p>В DCAC 3.7.0 синхронизация включена по умолчанию при активном обучении. Проверьте её в игре:</p>
-    <code>/dcac network status</code>
-    <p>Для ручного обновления используйте <b>/dcac network sync</b>. Без сети работает локальный кэш.</p>
-   </div>
-   <div><h3>Стать издателем</h3>
-    <p>Включите подготовку подписанного пакета на сервере. Публикация через Git настраивается отдельно.</p>
-    <code>/dcac settings module.partner true</code>
-    <p><a href="https://github.com/DormantCat/dcac#стать-издателем">Инструкция для партнёров ↗</a></p>
-   </div>
-  </div>
+ <section>
+  <h2>Как обучается DCAC</h2>
+  <p>Античит собирает короткие сводки поведения и учится отличать обычную игру от подозрительной. Решения модераторов имеют приоритет перед автоматической оценкой.</p>
+  <p>Серверы могут обмениваться обученными моделями. Ники, IP-адреса и записи повторов остаются на сервере.</p>
  </section>
 </main>
-<footer>DCAC Network · DormantCat <a href="https://github.com/DormantCat/dcac/issues">Сообщить о проблеме ↗</a></footer>
+<footer>DCAC Network · DormantCat <button id="refresh" type="button">Проверить реестр ещё раз</button></footer>
 <script>
-const button=document.querySelector('#refresh'), state=document.querySelector('#status'),
-      members=document.querySelector('#members'), version=document.querySelector('#version');
+const button=document.querySelector('#refresh'), state=document.querySelector('#status');
+async function stats(){
+ const updated=document.querySelector('#updated');
+ try{
+  const res=await fetch('./stats.json',{cache:'no-store'});
+  if(!res.ok) throw Error();
+  const data=await res.json();
+  const keys=['marked','windows','alerts'];
+  const date=new Date(data.updated);
+  if(!Number.isFinite(date.getTime()) || !keys.every(k=>Number.isSafeInteger(data[k]) && data[k]>=0)) throw Error();
+  for(const key of keys) document.getElementById(key).textContent=data[key].toLocaleString('ru-RU');
+  updated.textContent='Данные на '+date.toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'})+' МСК';
+ }catch{updated.textContent='Статистика временно недоступна'}
+}
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function refresh(){
  button.disabled=true;
  state.className='';
- state.textContent='Проверяем подпись реестра…';
- members.replaceChildren();
- version.textContent='';
- let error='Не удалось загрузить реестр. Проверьте подключение.';
+ state.textContent='Проверяем реестр…';
  try{
   const res=await fetch('./directory.txt',{cache:'no-store'});
   if(!res.ok) throw Error();
   const [signature,...lines]=(await res.text()).trimEnd().split('\n');
-  error='Браузер не поддерживает проверку Ed25519. Используйте /dcac network sync в игре.';
   const key=await crypto.subtle.importKey('spki',bytes('MCowBQYDK2VwAyEAiu9SfPjSw0c1oM7NrMPWE341ePj1sk6v2BtfvNsvq/w='),'Ed25519',false,['verify']);
-  error='Проверка подписи не пройдена. Каталог скрыт.';
   if(!await crypto.subtle.verify('Ed25519',key,bytes(signature),new TextEncoder().encode(lines.join('\n')))) throw Error();
-  const [,revision]=/^dcac-directory-v1 (\d+)$/.exec(lines.shift());
-  const repos=lines.map(line=>/^([\w-]+\/[\w.-]+) /.exec(line)[1]);
-  state.textContent=`Подпись Ed25519 проверена · Издателей: ${repos.length}`;
-  version.textContent='Реестр подписан: '+new Date(Number(revision)).toLocaleString('ru-RU',{timeZone:'UTC'})+' UTC';
-  if(!repos.length) members.textContent='Доверенных издателей пока нет. DCAC использует локальные модели.';
-  for(const repo of repos){
-   const a=document.createElement('a');
-   a.href='https://github.com/'+repo;
-   a.textContent=repo+' ↗';
-   members.append(a,document.createElement('br'));
-  }
+  if(!/^dcac-directory-v1 \d+$/.test(lines[0])) throw Error();
+  state.textContent='Реестр проверен';
  }catch{
   state.className='error';
-  state.textContent=error;
+  state.textContent='Не удалось проверить реестр';
  }finally{button.disabled=false}
 }
 button.addEventListener('click',refresh);
+stats();
 refresh();
 </script>
 </html>

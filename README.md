@@ -1,6 +1,6 @@
 # DCAC Network
 
-[Публичная страница и проверка подписи реестра](https://dormantcat.github.io/dcac/)
+[Статистика и состояние DCAC Network](https://dormantcat.github.io/dcac/)
 
 Обмен моделями античита DCAC для Paper. Этот репозиторий — каталог доверенных издателей.
 Для работы достаточно исходящего HTTPS. Выделенный сервер, GitHub Pages, GitHub Actions и токен GitHub на стороне читателя не требуются.
