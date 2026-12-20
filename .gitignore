@@ -1,0 +1,8 @@
+*.key
+*.pk8
+*.db*
+*.jar
+*.tsv
+*.zip
+network/
+plugins/
