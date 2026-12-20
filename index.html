@@ -76,13 +76,13 @@ footer{border-top:1px solid var(--line)}
   <p>Серверы могут обмениваться обученными моделями. Ники, IP-адреса и записи повторов остаются на сервере.</p>
  </section>
 </main>
-<footer>DCAC Network · DormantCat <button id="refresh" type="button">Проверить реестр ещё раз</button></footer>
+<footer>DCAC Network · DormantCat <button id="refresh" type="button">Обновить статистику и проверить реестр</button></footer>
 <script>
 const button=document.querySelector('#refresh'), state=document.querySelector('#status');
 async function stats(){
  const updated=document.querySelector('#updated');
  try{
-  const res=await fetch('./stats.json',{cache:'no-store'});
+   const res=await fetch('./stats.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'});
   if(!res.ok) throw Error();
   const data=await res.json();
   const keys=['marked','windows','alerts'];
@@ -110,7 +110,8 @@ async function refresh(){
   state.textContent='Не удалось проверить реестр';
  }finally{button.disabled=false}
 }
-button.addEventListener('click',refresh);
+button.addEventListener('click',()=>{stats();refresh()});
+setInterval(()=>{if(!document.hidden) stats()},60000);
 stats();
 refresh();
 </script>
