@@ -1,4 +1,5 @@
 *.key
+*.token
 *.pk8
 *.db*
 *.jar
