@@ -1,2 +1,3 @@
 # One approved publisher per line: GitHubOwner/Repository Ed25519PublicKeyBase64
 # Publish model.txt on the main branch. Sign directory.txt after reviewing changes.
+DormantCat/dcac MCowBQYDK2VwAyEAUFRk+968TeC0MTwRuEwkaxBVrIGJ+xvDpdS++jv/VKw=
